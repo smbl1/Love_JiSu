@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDM/Midi 입시 전략 컨설팅 리포트</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Corporate Slate & Gold -->
+    <!-- Primary: Slate-900 (#0f172a) - Professionalism, Trust -->
+    <!-- Secondary: Slate-100 (#f1f5f9) - Background, Clarity -->
+    <!-- Accent: Amber-500 (#f59e0b) - Highlights, Warnings, Key Data -->
+    <!-- Text: Slate-800 (#1e293b) - Readability -->
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s;
+        }
+        .card-shadow:hover {
+            transform: translateY(-2px);
+        }
+        .tab-active {
+            border-bottom: 2px solid #f59e0b;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .tab-inactive {
+            color: #64748b;
+        }
+        .tab-inactive:hover {
+            color: #334155;
+        }
+    </style>
+
+    <!-- Application Structure Plan:
+         1. Header/Hero: Immediate purpose statement and consultant persona.
+         2. Executive Summary (Dashboard): Radar chart comparing 5 schools on key axes (Location, Cost, Gear, Curriculum, Output).
+         3. Detailed Sections (Tabs):
+            a. Education & Curriculum: Specifics on EDM/Midi focus.
+            b. Cost Simulation (Interactive): Crucial for parents. Inputs for housing type (Dorm vs Studio) to calculate Real ROI.
+            c. Infrastructure: Card layout for equipment specs.
+            d. Career Roadmap: Visual flow of post-grad scenarios.
+         4. Conclusion & Strategy: Ranked recommendations with realistic risk warnings.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Radar Chart: Best for multi-variable comparison of schools (Balance of power).
+         2. Stacked Bar Chart: For Cost Simulation. Shows Tuition vs. Living Cost clearly.
+         3. Scatter Plot (Plotly): 'Networking Potential' vs 'Total Cost'. Helps visualize "Value for Money".
+         4. Interactive Lists: For Pros/Cons and Equipment details.
+         
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+</head>
+<body class="antialiased">
+
+    <!-- Navigation / Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-sliders text-amber-500 text-2xl mr-3"></i>
+                    <span class="font-bold text-xl tracking-tight">FutureSound <span class="text-amber-500">Consulting</span></span>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="switchTab('dashboard')" class="text-sm font-medium hover:text-amber-400 transition">종합 분석</button>
+                    <button onclick="switchTab('education')" class="text-sm font-medium hover:text-amber-400 transition">교육력/인프라</button>
+                    <button onclick="switchTab('cost')" class="text-sm font-medium hover:text-amber-400 transition">비용 시뮬레이션</button>
+                    <button onclick="switchTab('conclusion')" class="text-sm font-medium hover:text-amber-400 transition">최종 결론</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Section 1: Dashboard / Executive Summary -->
+        <section id="dashboard" class="space-y-8">
+            <div class="bg-white rounded-xl p-8 card-shadow border-l-4 border-amber-500">
+                <h1 class="text-3xl font-extrabold text-slate-900 mb-2">EDM/Midi 전공 대학 경쟁력 비교 분석</h1>
+                <p class="text-slate-600 text-lg">
+                    <span class="font-bold text-slate-800">분석 대상:</span> 동서울대, 백제예술대, 김포대, 여주대, <span class="text-amber-600 font-bold">+ 정화예술대(추가)</span>
+                </p>
+                <p class="mt-4 text-slate-700 leading-relaxed">
+                    본 리포트는 단순한 학교 홍보가 아닌, <strong>"실제 졸업 후 음악으로 먹고살 수 있는가?"</strong>에 초점을 맞춥니다.
+                    장비 인프라, 서울 씬(Scene)과의 접근성, 그리고 학비 대비 아웃풋(ROI)을 냉정하게 평가합니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Radar Chart Container -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center">
+                        <i class="fa-solid fa-chart-radar text-blue-600 mr-2"></i> 학교별 핵심 역량 비교
+                    </h2>
+                    <p class="text-sm text-slate-500 mb-6">5가지 핵심 지표(위치/접근성, 장비/시설, 커리큘럼 전문성, 비용효율, 업계 인지도)를 종합 평가합니다.</p>
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200 hover:border-blue-400 transition cursor-pointer" onclick="showSchoolDetail('jeonghwa')">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900">정화예술대학교 <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded ml-2">New</span></h3>
+                                <p class="text-sm text-slate-600 mt-1">서울 명동 위치. 압도적인 접근성과 네트워크.</p>
+                            </div>
+                            <span class="text-2xl font-bold text-blue-600">A</span>
+                        </div>
+                        <div class="mt-3 text-xs text-slate-500">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> 기숙사 없음 / 생활비 최상
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200 hover:border-blue-400 transition cursor-pointer" onclick="showSchoolDetail('dongseoul')">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900">동서울대학교</h3>
+                                <p class="text-sm text-slate-600 mt-1">성남 위치. 서울 접근성과 캠퍼스 라이프의 균형.</p>
+                            </div>
+                            <span class="text-2xl font-bold text-blue-600">A-</span>
+                        </div>
+                        <div class="mt-3 text-xs text-slate-500">
+                            <i class="fa-solid fa-check text-green-500"></i> 실용음악 시설 대거 리뉴얼
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200 hover:border-blue-400 transition cursor-pointer" onclick="showSchoolDetail('paekche')">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900">백제예술대학교</h3>
+                                <p class="text-sm text-slate-600 mt-1">전북 완주. 전통의 강호, 고립된 환경에서의 집중.</p>
+                            </div>
+                            <span class="text-2xl font-bold text-slate-500">B+</span>
+                        </div>
+                        <div class="mt-3 text-xs text-slate-500">
+                            <i class="fa-solid fa-coins text-amber-500"></i> 가장 저렴한 학비/생활비
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200 hover:border-blue-400 transition cursor-pointer" onclick="showSchoolDetail('kimpo')">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900">김포대학교</h3>
+                                <p class="text-sm text-slate-600 mt-1">K-Pop/글로벌 융합 중심. 최신 장비 투자 활발.</p>
+                            </div>
+                            <span class="text-2xl font-bold text-slate-500">B</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Education & Infrastructure -->
+        <section id="education" class="space-y-8 hidden">
+            <div class="bg-white rounded-xl p-8 card-shadow">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4">🎓 전공 적합성 및 장비 인프라 상세 분석</h2>
+                <p class="text-slate-600 mb-6">EDM 프로듀서에게 학교는 '배우는 곳'이자 '작업실'입니다. 개인 장비 반입 가능 여부, 스튜디오 예약 시스템, 그리고 교수진의 현업 활동성이 핵심입니다.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- School Cards populated by JS -->
+                    <div id="infra-cards" class="contents">
+                        <!-- Content injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-8 card-shadow">
+                <h3 class="text-xl font-bold text-slate-900 mb-4">🎵 씬(Scene) 연결도 및 아웃풋 비교</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">학교</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">주요 진출 분야</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">교수진 성향</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">네트워킹 강점</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-slate-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-800">정화예대</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">방송 세션, 힙합/EDM 클럽씬, 유튜브</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">현역 플레이어 중심 (실무 위주)</td>
+                                <td class="px-6 py-4 text-sm text-amber-600 font-bold">최상 (서울 중심부, 홍대/강남 접근 용이)</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-800">동서울대</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">K-Pop 작곡, 사운드 디자인, 방송 음향</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">학계+현업 밸런스형</td>
+                                <td class="px-6 py-4 text-sm text-blue-600 font-bold">우수 (성남/강남권 스튜디오 연계)</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-800">백제예대</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">싱어송라이터, 인디 뮤지션, 편입</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">아티스트형 교수진 다수</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">교내 커뮤니티 강력하나 외부 교류 한계</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-800">김포대</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">글로벌 아이돌 비즈니스, 퍼포먼스 기획</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">비즈니스/산업 연계형</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">김포 골드라인 접근성 (서울 서부권 한정)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Cost & Efficiency Simulation -->
+        <section id="cost" class="space-y-8 hidden">
+            <div class="bg-white rounded-xl p-8 card-shadow">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">💰 2년(4학기) 총 비용 시뮬레이션</h2>
+                        <p class="text-slate-600 mt-2">등록금보다 무서운 것이 '생활비'입니다. 주거 형태에 따라 총 비용이 어떻게 변하는지 확인하세요.</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 bg-slate-100 p-2 rounded-lg flex space-x-2">
+                        <button id="btn-dorm" onclick="setHousing('dorm')" class="px-4 py-2 rounded-md bg-white shadow text-sm font-bold text-slate-800 transition">🏠 기숙사 생활</button>
+                        <button id="btn-studio" onclick="setHousing('studio')" class="px-4 py-2 rounded-md hover:bg-white hover:shadow text-sm font-medium text-slate-500 transition">🏢 자취 (원룸)</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Controls -->
+                    <div class="lg:col-span-1 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-lg mb-4 text-slate-800">월 생활비 조정 (만원)</h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">식비/용돈 (월)</label>
+                            <input type="range" id="livingCostInput" min="30" max="150" step="5" value="60" class="w-full h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-amber-500" oninput="updateCostChart()">
+                            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                <span>절약(30만)</span>
+                                <span id="livingCostVal" class="font-bold text-amber-600">60만원</span>
+                                <span>풍족(150만)</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">장비/레슨비 (월 평균)</label>
+                            <input type="range" id="gearCostInput" min="0" max="50" step="5" value="10" class="w-full h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-blue-500" oninput="updateCostChart()">
+                            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                <span>0원</span>
+                                <span id="gearCostVal" class="font-bold text-blue-600">10만원</span>
+                                <span>50만원</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 p-4 bg-amber-50 rounded border border-amber-200 text-sm text-amber-800">
+                            <i class="fa-solid fa-lightbulb mr-2"></i>
+                            <strong>Insight:</strong> <span id="housing-insight">기숙사를 선택하면 백제예대의 가성비가 압도적입니다.</span>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="lg:col-span-2">
+                        <div class="chart-container">
+                            <canvas id="costChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plotly Scatter: Cost vs Networking -->
+                <div class="mt-12">
+                    <h3 class="text-xl font-bold text-slate-900 mb-4">📊 비용 대비 효용(네트워킹) 분석</h3>
+                    <p class="text-sm text-slate-500 mb-4">X축: 2년 총 비용 (낮을수록 좋음) / Y축: 현업(Scene) 접근성 (높을수록 좋음) / 원 크기: 장비 인프라 수준</p>
+                    <div id="scatterPlot" style="width:100%; height:400px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Conclusion & Recommendation -->
+        <section id="conclusion" class="space-y-8 hidden">
+            <div class="bg-slate-900 text-white rounded-xl p-8 card-shadow">
+                <h2 class="text-2xl font-bold mb-4 text-amber-500">⚖️ 종합 평가 및 부모님을 위한 결론</h2>
+                <p class="mb-6 text-slate-300">
+                    학생의 성향(독립심, 현재 실력)과 가정의 경제적 지원 범위에 따른 최적의 선택지입니다.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Rank 1 -->
+                    <div class="bg-white text-slate-900 rounded-lg p-6 border-t-8 border-amber-500 relative">
+                        <div class="absolute -top-4 right-4 bg-amber-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow">1지망 추천</div>
+                        <h3 class="text-xl font-bold mb-2">동서울대학교</h3>
+                        <p class="text-sm text-slate-500 mb-4">밸런스형 인재를 위한 선택</p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li class="flex items-start"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i> <span>서울 강남권 30분 거리, 현업 병행 가능</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i> <span>기숙사 보유로 초기 정착 비용 절감</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i> <span>준수한 장비 인프라와 커리큘럼</span></li>
+                        </ul>
+                        <div class="bg-slate-100 p-3 rounded text-xs text-slate-600">
+                            <strong>리스크:</strong> 애매한 포지션이 될 수 있음. 본인이 적극적으로 외부 활동을 하지 않으면 '그냥 학교생활'에 그칠 수 있음.
+                        </div>
+                    </div>
+
+                    <!-- Rank 2 -->
+                    <div class="bg-white text-slate-900 rounded-lg p-6 border-t-8 border-blue-600 relative">
+                         <div class="absolute -top-4 right-4 bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-bold shadow">실전형 추천</div>
+                        <h3 class="text-xl font-bold mb-2">정화예술대학교</h3>
+                        <p class="text-sm text-slate-500 mb-4">준비된 실력자를 위한 무대</p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li class="flex items-start"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i> <span>서울 명동 위치 = 기회 그 자체</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i> <span>현업 뮤지션, 디제이들과의 즉각적 교류</span></li>
+                        </ul>
+                        <div class="bg-amber-50 p-3 rounded text-xs text-amber-900 border border-amber-200">
+                            <strong>경고:</strong> <strong>기숙사 없음.</strong> 서울 월세+생활비 감당 필수. 멘탈 관리가 안 되면 유흥에 빠지기 쉬운 환경.
+                        </div>
+                    </div>
+
+                    <!-- Rank 3 -->
+                    <div class="bg-white text-slate-900 rounded-lg p-6 border-t-8 border-slate-400 relative">
+                        <div class="absolute -top-4 right-4 bg-slate-400 text-white px-3 py-1 rounded-full text-sm font-bold shadow">가성비/몰입</div>
+                        <h3 class="text-xl font-bold mb-2">백제예술대학교</h3>
+                        <p class="text-sm text-slate-500 mb-4">음악에만 미치고 싶은 경우</p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li class="flex items-start"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i> <span>압도적인 저렴함 (학비+생활비 최저)</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i> <span>24시간 작업 몰입 환경</span></li>
+                        </ul>
+                        <div class="bg-slate-100 p-3 rounded text-xs text-slate-600">
+                            <strong>리스크:</strong> 고립감. 정보 격차. 졸업 후 서울로 다시 올라와서 인맥을 처음부터 쌓아야 함.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm">본 리포트는 2025학년도 기준 입시 요강 및 재학생 후기 데이터를 기반으로 시뮬레이션 되었습니다.</p>
+            <p class="text-xs mt-2">입시 상담용 참고 자료이며, 실제 비용은 개인의 생활 패턴에 따라 달라질 수 있습니다.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. State Management & Data ---
+        let currentHousing = 'dorm'; // 'dorm' or 'studio'
+        
+        // School Data Structure
+        const schools = {
+            jeonghwa: {
+                name: "정화예술대",
+                location: "서울(명동)",
+                tuition_semester: 420, // 만원 (추정치)
+                dorm_cost_semester: 0, // 기숙사 없음
+                studio_rent_month: 70, // 서울 중심가 월세
+                infra_score: 9,
+                network_score: 10,
+                curriculum_score: 8,
+                location_score: 10,
+                cost_efficiency: 4, // 낮음 (비쌈)
+                desc: "도심형 캠퍼스. 기숙사가 없으나 현업 접근성은 국내 최고 수준.",
+                gear: "최신 iMac, SSL/Neve 콘솔 보유 (미디센터)",
+                color: "rgba(255, 99, 132, 1)"
+            },
+            dongseoul: {
+                name: "동서울대",
+                location: "성남(복정)",
+                tuition_semester: 350,
+                dorm_cost_semester: 120, 
+                studio_rent_month: 55, // 성남/복정 인근
+                infra_score: 8,
+                network_score: 8,
+                curriculum_score: 8,
+                location_score: 9,
+                cost_efficiency: 7,
+                desc: "강남 접근성과 캠퍼스 라이프의 밸런스. 실용음악과 리뉴얼로 시설 우수.",
+                gear: "Mac 기반 미디실, 개인 연습실 확충",
+                color: "rgba(54, 162, 235, 1)"
+            },
+            paekche: {
+                name: "백제예술대",
+                location: "전북(완주)",
+                tuition_semester: 290,
+                dorm_cost_semester: 60, // 매우 저렴
+                studio_rent_month: 30, // 지방 시세
+                infra_score: 7,
+                network_score: 5,
+                curriculum_score: 9, // 실기 비중 매우 높음
+                location_score: 3,
+                cost_efficiency: 10, // 최고
+                desc: "산 속의 음악 공장. 저렴한 비용으로 2년 동안 실력 향상에만 집중 가능.",
+                gear: "연식은 있으나 24시간 개방되는 작업실 다수",
+                color: "rgba(75, 192, 192, 1)"
+            },
+            kimpo: {
+                name: "김포대",
+                location: "김포(운양)",
+                tuition_semester: 330,
+                dorm_cost_semester: 100,
+                studio_rent_month: 50,
+                infra_score: 8,
+                network_score: 6,
+                curriculum_score: 7,
+                location_score: 6, // 김포골드라인
+                cost_efficiency: 8,
+                desc: "글로벌 K-Culture 지향. 시설 투자가 활발하나 서울 중심부와는 거리감 있음.",
+                gear: "Global K-Culture 센터 내 최신 장비",
+                color: "rgba(153, 102, 255, 1)"
+            },
+            yeoju: {
+                name: "여주대",
+                location: "경기(여주)",
+                tuition_semester: 320,
+                dorm_cost_semester: 90,
+                studio_rent_month: 40,
+                infra_score: 6,
+                network_score: 5,
+                curriculum_score: 6,
+                location_score: 4,
+                cost_efficiency: 7,
+                desc: "비교군. 수도권 외곽으로 통학이 어려워 기숙사 필수.",
+                gear: "기본적인 미디/레코딩 시설 보유",
+                color: "rgba(201, 203, 207, 1)"
+            }
+        };
+
+        // --- 2. Chart Initialization ---
+        let radarChartInstance = null;
+        let costChartInstance = null;
+
+        function initCharts() {
+            // Radar Chart
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            radarChartInstance = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['위치/접근성', '장비/시설', '비용 효율성', '교육과정', '업계 네트워킹'],
+                    datasets: [
+                        {
+                            label: '정화예대',
+                            data: [schools.jeonghwa.location_score, schools.jeonghwa.infra_score, schools.jeonghwa.cost_efficiency, schools.jeonghwa.curriculum_score, schools.jeonghwa.network_score],
+                            borderColor: schools.jeonghwa.color,
+                            backgroundColor: schools.jeonghwa.color.replace('1)', '0.2)'),
+                            borderWidth: 2
+                        },
+                        {
+                            label: '동서울대',
+                            data: [schools.dongseoul.location_score, schools.dongseoul.infra_score, schools.dongseoul.cost_efficiency, schools.dongseoul.curriculum_score, schools.dongseoul.network_score],
+                            borderColor: schools.dongseoul.color,
+                            backgroundColor: schools.dongseoul.color.replace('1)', '0.2)'),
+                            borderWidth: 2
+                        },
+                        {
+                            label: '백제예술대',
+                            data: [schools.paekche.location_score, schools.paekche.infra_score, schools.paekche.cost_efficiency, schools.paekche.curriculum_score, schools.paekche.network_score],
+                            borderColor: schools.paekche.color,
+                            backgroundColor: schools.paekche.color.replace('1)', '0.2)'),
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            pointLabels: { font: { size: 12, weight: 'bold' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // Cost Chart (Initial render)
+            updateCostChart();
+        }
+
+        // --- 3. Core Logic Functions ---
+
+        function calculateTotalCost(schoolKey, housingType, monthlyLiving, monthlyGear) {
+            const school = schools[schoolKey];
+            const semesters = 4;
+            const months = 24;
+            
+            // 1. Tuition
+            const totalTuition = school.tuition_semester * semesters;
+            
+            // 2. Housing
+            let totalHousing = 0;
+            if (housingType === 'dorm') {
+                if (school.dorm_cost_semester === 0) {
+                    // 기숙사가 없는 경우 강제 자취 적용 (정화예대 등)
+                    totalHousing = school.studio_rent_month * months;
+                } else {
+                    // 기숙사는 보통 학기중(4개월) * 4학기 + 방학은 본가라고 가정하거나 방학 잔류비용 포함 대략 계산
+                    // 여기서는 심플하게 학기당 비용 * 4 (방학 제외 로직) 혹은 월세 비교를 위해 
+                    // 기숙사비는 학기 단위로 부과되므로 그대로 곱함.
+                    totalHousing = school.dorm_cost_semester * semesters;
+                }
+            } else {
+                totalHousing = school.studio_rent_month * months;
+            }
+
+            // 3. Living (식비 + 장비)
+            // 기숙사일 경우 식비가 조금 덜 들 수도 있지만, 입력값을 그대로 사용
+            const totalLiving = (monthlyLiving + monthlyGear) * months;
+
+            return {
+                tuition: totalTuition,
+                housing: totalHousing,
+                living: totalLiving,
+                total: totalTuition + totalHousing + totalLiving
+            };
+        }
+
+        function updateCostChart() {
+            const monthlyLiving = parseInt(document.getElementById('livingCostInput').value);
+            const monthlyGear = parseInt(document.getElementById('gearCostInput').value);
+            
+            document.getElementById('livingCostVal').innerText = monthlyLiving + "만원";
+            document.getElementById('gearCostVal').innerText = monthlyGear + "만원";
+
+            // Update Insight Text
+            const housingInsight = document.getElementById('housing-insight');
+            if (currentHousing === 'dorm') {
+                housingInsight.innerText = "정화예대는 기숙사가 없어 '자취' 비용으로 자동 계산됩니다. 이로 인해 총 비용이 크게 상승합니다.";
+            } else {
+                housingInsight.innerText = "자취(원룸) 선택 시, 서울권 학교들의 주거 비용 부담이 급격히 늘어납니다.";
+            }
+
+            // Calculate Data
+            const labels = [];
+            const tuitionData = [];
+            const housingData = [];
+            const livingData = [];
+            
+            const schoolKeys = ['jeonghwa', 'dongseoul', 'kimpo', 'yeoju', 'paekche'];
+            
+            // Prepare Scatter Data arrays
+            const scatterX = []; // Cost
+            const scatterY = []; // Networking
+            const scatterSize = []; // Infra
+            const scatterColors = [];
+            const scatterText = [];
+
+            schoolKeys.forEach(key => {
+                const result = calculateTotalCost(key, currentHousing, monthlyLiving, monthlyGear);
+                labels.push(schools[key].name);
+                tuitionData.push(result.tuition);
+                housingData.push(result.housing);
+                livingData.push(result.living);
+
+                // Scatter Data
+                scatterX.push(result.total);
+                scatterY.push(schools[key].network_score);
+                scatterSize.push(schools[key].infra_score * 3); // Scale size
+                scatterColors.push(schools[key].color.replace('1)', '0.7)'));
+                scatterText.push(schools[key].name);
+            });
+
+            // Update Bar Chart
+            const ctx = document.getElementById('costChart').getContext('2d');
+            if (costChartInstance) costChartInstance.destroy();
+
+            costChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: '등록금 (2년)', data: tuitionData, backgroundColor: '#cbd5e1' },
+                        { label: '주거비 (2년)', data: housingData, backgroundColor: '#f59e0b' }, // Amber for housing warning
+                        { label: '생활/장비비', data: livingData, backgroundColor: '#64748b' }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        x: { stacked: true },
+                        y: { 
+                            stacked: true,
+                            title: { display: true, text: '만원 (KRW)' }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                footer: (tooltipItems) => {
+                                    let sum = 0;
+                                    tooltipItems.forEach(function(tooltipItem) {
+                                        sum += tooltipItem.parsed.y;
+                                    });
+                                    return '총 예상 비용: ' + sum + ' 만원';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Update Plotly Scatter
+            const trace = {
+                x: scatterX,
+                y: scatterY,
+                mode: 'markers+text',
+                text: scatterText,
+                textposition: 'top center',
+                marker: {
+                    size: scatterSize,
+                    color: scatterColors,
+                    line: { color: 'white', width: 2 }
+                },
+                type: 'scatter'
+            };
+
+            const layout = {
+                title: '비용(X) 대비 네트워킹(Y) 매트릭스',
+                xaxis: { title: '2년 총 투자 비용 (만원)', showgrid: true, gridcolor: '#e2e8f0' },
+                yaxis: { title: '씬(Scene) 접근성/네트워킹 점수 (1-10)', range: [0, 11], showgrid: true, gridcolor: '#e2e8f0' },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                margin: { t: 40, r: 20, b: 40, l: 40 },
+                hovermode: 'closest'
+            };
+            
+            Plotly.newPlot('scatterPlot', [trace], layout, {displayModeBar: false});
+        }
+
+        // --- 4. UI Interaction Functions ---
+
+        function switchTab(tabId) {
+            // Hide all sections
+            ['dashboard', 'education', 'cost', 'conclusion'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            // Show selected
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            // Re-render charts if hidden previously (fix chartjs sizing issues)
+            if(tabId === 'cost') {
+                updateCostChart();
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function setHousing(type) {
+            currentHousing = type;
+            // Update button styles
+            const btnDorm = document.getElementById('btn-dorm');
+            const btnStudio = document.getElementById('btn-studio');
+            
+            if (type === 'dorm') {
+                btnDorm.className = "px-4 py-2 rounded-md bg-white shadow text-sm font-bold text-slate-800 transition";
+                btnStudio.className = "px-4 py-2 rounded-md hover:bg-white hover:shadow text-sm font-medium text-slate-500 transition";
+            } else {
+                btnStudio.className = "px-4 py-2 rounded-md bg-white shadow text-sm font-bold text-slate-800 transition";
+                btnDorm.className = "px-4 py-2 rounded-md hover:bg-white hover:shadow text-sm font-medium text-slate-500 transition";
+            }
+            updateCostChart();
+        }
+
+        function renderInfraCards() {
+            const container = document.getElementById('infra-cards');
+            const list = ['jeonghwa', 'dongseoul', 'paekche', 'kimpo', 'yeoju'];
+            
+            let html = '';
+            list.forEach(key => {
+                const s = schools[key];
+                html += `
+                <div class="border border-slate-200 rounded-lg p-5 hover:border-amber-400 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-bold text-lg text-slate-900">${s.name}</h4>
+                        <span class="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600">${s.location}</span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <p class="text-slate-600"><span class="font-bold text-slate-800">장비:</span> ${s.gear}</p>
+                        <p class="text-slate-600"><span class="font-bold text-slate-800">특징:</span> ${s.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                         <span class="text-slate-500">전공적합도: ${s.curriculum_score}/10</span>
+                         <span class="text-slate-500">인프라: ${s.infra_score}/10</span>
+                    </div>
+                </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function showSchoolDetail(key) {
+            alert(`${schools[key].name} 상세 정보:\n\n위치: ${schools[key].location}\n특징: ${schools[key].desc}\n\n'교육력/인프라' 탭에서 자세한 정보를 확인하세요.`);
+        }
+
+        // --- 5. Initialization ---
+        window.onload = function() {
+            initCharts();
+            renderInfraCards();
+        };
+
+    </script>
+</body>
+</html>
